@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>フリップ大喜利</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🎤 フリップ大喜利</div>
+    <div id="connection" class="connection">未接続</div>
+  </header>
+
+  <main>
+    <section id="setup" class="panel setup">
+      <p class="eyebrow">ONLINE FLIP OGIRI</p>
+      <h1>みんなで大喜利しよう。</h1>
+      <p class="muted">ルームを作るか、招待コードで参加してください。</p>
+      <label>ニックネーム<input id="nickname" maxlength="16" placeholder="例：大喜利太郎"></label>
+      <div class="two">
+        <button id="createRoom" class="primary">ルームを作成</button>
+        <div class="joinbox">
+          <input id="roomCodeInput" maxlength="6" placeholder="ルームコード">
+          <button id="joinRoom" class="secondary">参加する</button>
+        </div>
+      </div>
+      <p id="setupMessage" class="message"></p>
+      <details class="config">
+        <summary>初回設定（Supabase）</summary>
+        <p class="muted small">SupabaseのProject URLとanon keyを入力します。このブラウザに保存されます。</p>
+        <label>Project URL<input id="supabaseUrl" placeholder="https://xxxx.supabase.co"></label>
+        <label>anon / publishable key<textarea id="supabaseKey" rows="3" placeholder="eyJ..."></textarea></label>
+        <button id="saveConfig" class="secondary">接続設定を保存</button>
+      </details>
+    </section>
+
+    <section id="lobby" class="panel hidden">
+      <div class="roomline"><div><p class="eyebrow">WAITING ROOM</p><h2>待機室</h2></div><div class="codepill">ROOM <strong id="roomCode">------</strong></div></div>
+      <p class="muted">このコードを友達に共有してください。</p>
+      <div class="copyrow"><button id="copyCode" class="secondary">コードをコピー</button><span id="hostLabel" class="tag"></span></div>
+      <h3>参加者 <span id="playerCount">0</span>人</h3>
+      <div id="playerList" class="playerlist"></div>
+      <div id="hostLobbyControls" class="hostcontrols hidden">
+        <label>お題<input id="promptInput" maxlength="120" placeholder="例：こんな学校は嫌だ。どんな学校？"></label>
+        <label>制限時間
+          <select id="duration">
+            <option value="60">1分</option><option value="120" selected>2分</option>
+            <option value="180">3分</option><option value="300">5分</option>
+          </select>
+        </label>
+        <button id="startGame" class="primary">ゲーム開始</button>
+      </div>
+      <p id="lobbyMessage" class="message"></p>
+      <button id="leaveRoom" class="textbutton">ルームから退出</button>
+    </section>
+
+    <section id="game" class="hidden">
+      <div class="gamehead panel">
+        <div><p class="eyebrow">NOW PLAYING</p><h2 id="gamePrompt">お題</h2></div>
+        <div class="timerbox"><span>残り時間</span><strong id="timer">02:00</strong></div>
+      </div>
+      <div class="stage panel">
+        <div class="stagebar"><span>STAGE</span><span id="publishedCount">公開 0枚</span></div>
+        <div id="flipDisplay" class="flip empty">
+          <span class="flip-label">FLIP BOARD</span>
+          <p>公開されたフリップは<br>ここに表示されます</p>
+          <small>回答者が公開ボタンを押すと全員に表示されます</small>
+        </div>
+        <div id="flipAuthor" class="flip-author"></div>
+        <div class="stageactions">
+          <button id="prevFlip" class="secondary">← 前の回答</button>
+          <span id="flipPosition">0 / 0</span>
+          <button id="nextFlip" class="secondary">次の回答 →</button>
+        </div>
+      </div>
+      <div class="gamegrid">
+        <section class="panel answerpanel">
+          <p class="eyebrow">YOUR FLIPS</p><h3>自分の回答</h3>
+          <textarea id="answerInput" maxlength="160" rows="3" placeholder="思いついた回答を書こう"></textarea>
+          <button id="submitAnswer" class="primary">回答を保存</button>
+          <p class="muted small">制限時間内なら何度でも投稿できます。保存した回答は編集・削除できません。</p>
+          <div id="myAnswers" class="myanswers"></div>
+        </section>
+        <section class="panel scorepanel">
+          <p class="eyebrow">ZABUTON SCORE</p><h3>座布団ランキング</h3>
+          <div id="scoreList" class="scorelist"></div>
+          <p id="hostGameControls" class="hidden"><button id="finishGame" class="secondary">ゲームを終了</button></p>
+        </section>
+      </div>
+      <p id="gameMessage" class="message"></p>
+    </section>
+  </main>
+  <footer>FLIP OGIRI · BETA</footer>
+</body>
+</html>
