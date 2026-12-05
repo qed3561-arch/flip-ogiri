@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <div class="brand">🎤 フリップ大喜利</div>
-    <div id="connection" class="connection">未接続</div>
+    <div id="connection" class="connection">接続中...</div>
   </header>
 
   <main>
@@ -28,30 +28,46 @@
         </div>
       </div>
       <p id="setupMessage" class="message"></p>
-      <details class="config">
-        <summary>初回設定（Supabase）</summary>
-        <p class="muted small">SupabaseのProject URLとanon keyを入力します。このブラウザに保存されます。</p>
-        <label>Project URL<input id="supabaseUrl" placeholder="https://xxxx.supabase.co"></label>
-        <label>anon / publishable key<textarea id="supabaseKey" rows="3" placeholder="eyJ..."></textarea></label>
-        <button id="saveConfig" class="secondary">接続設定を保存</button>
-      </details>
     </section>
 
     <section id="lobby" class="panel hidden">
-      <div class="roomline"><div><p class="eyebrow">WAITING ROOM</p><h2>待機室</h2></div><div class="codepill">ROOM <strong id="roomCode">------</strong></div></div>
+      <div class="roomline">
+        <div><p class="eyebrow">WAITING ROOM</p><h2>待機室</h2></div>
+        <div class="codepill">ROOM <strong id="roomCode">------</strong></div>
+      </div>
       <p class="muted">このコードを友達に共有してください。</p>
       <div class="copyrow"><button id="copyCode" class="secondary">コードをコピー</button><span id="hostLabel" class="tag"></span></div>
+
       <h3>参加者 <span id="playerCount">0</span>人</h3>
       <div id="playerList" class="playerlist"></div>
+
       <div id="hostLobbyControls" class="hostcontrols hidden">
+        <h3>次のラウンドを準備</h3>
         <label>お題<input id="promptInput" maxlength="120" placeholder="例：こんな学校は嫌だ。どんな学校？"></label>
-        <label>制限時間
-          <select id="duration">
-            <option value="60">1分</option><option value="120" selected>2分</option>
-            <option value="180">3分</option><option value="300">5分</option>
-          </select>
-        </label>
+        <div class="timeinputs">
+          <label>制限時間
+            <div class="timepair">
+              <input id="durationMinutes" type="number" min="0" max="1440" value="2">
+              <span>分</span>
+              <input id="durationSeconds" type="number" min="0" max="59" value="0">
+              <span>秒</span>
+            </div>
+          </label>
+        </div>
+        <label class="checklabel"><input id="resetScores" type="checkbox">次のラウンドで座布団を0枚にリセットする</label>
         <button id="startGame" class="primary">ゲーム開始</button>
+      </div>
+
+      <div class="panel inset">
+        <p class="eyebrow">CURRENT SCORE</p>
+        <h3>座布団ランキング</h3>
+        <div id="lobbyScoreList" class="scorelist"></div>
+      </div>
+
+      <div class="panel inset">
+        <p class="eyebrow">ROUND ARCHIVE</p>
+        <h3>過去のラウンド</h3>
+        <div id="historyList" class="historylist"></div>
       </div>
       <p id="lobbyMessage" class="message"></p>
       <button id="leaveRoom" class="textbutton">ルームから退出</button>
@@ -59,9 +75,10 @@
 
     <section id="game" class="hidden">
       <div class="gamehead panel">
-        <div><p class="eyebrow">NOW PLAYING</p><h2 id="gamePrompt">お題</h2></div>
+        <div><p class="eyebrow">NOW PLAYING</p><h2 id="gamePrompt">お題</h2><p id="roundLabel" class="muted small"></p></div>
         <div class="timerbox"><span>残り時間</span><strong id="timer">02:00</strong></div>
       </div>
+
       <div class="stage panel">
         <div class="stagebar"><span>STAGE</span><span id="publishedCount">公開 0枚</span></div>
         <div id="flipDisplay" class="flip empty">
@@ -76,6 +93,7 @@
           <button id="nextFlip" class="secondary">次の回答 →</button>
         </div>
       </div>
+
       <div class="gamegrid">
         <section class="panel answerpanel">
           <p class="eyebrow">YOUR FLIPS</p><h3>自分の回答</h3>
@@ -84,13 +102,33 @@
           <p class="muted small">制限時間内なら何度でも投稿できます。保存した回答は編集・削除できません。</p>
           <div id="myAnswers" class="myanswers"></div>
         </section>
+
         <section class="panel scorepanel">
           <p class="eyebrow">ZABUTON SCORE</p><h3>座布団ランキング</h3>
           <div id="scoreList" class="scorelist"></div>
-          <p id="hostGameControls" class="hidden"><button id="finishGame" class="secondary">ゲームを終了</button></p>
+          <div id="hostGameControls" class="hostcontrols hidden">
+            <h3>司会者メニュー</h3>
+            <label>残り時間を変更
+              <div class="timepair">
+                <input id="changeMinutes" type="number" min="0" max="1440" value="2">
+                <span>分</span>
+                <input id="changeSeconds" type="number" min="0" max="59" value="0">
+                <span>秒</span>
+              </div>
+            </label>
+            <button id="setTime" class="secondary">時間を変更</button>
+            <button id="finishGame" class="secondary">ラウンドを終了</button>
+          </div>
         </section>
       </div>
       <p id="gameMessage" class="message"></p>
+    </section>
+
+    <section id="archive" class="panel hidden">
+      <div class="roomline"><div><p class="eyebrow">ROUND ARCHIVE</p><h2 id="archiveTitle">ラウンド履歴</h2></div><button id="backToLobby" class="secondary">待機室へ戻る</button></div>
+      <div id="archiveAnswers" class="archiveanswers"></div>
+      <h3>このラウンドの最終ランキング</h3>
+      <div id="archiveScores" class="scorelist"></div>
     </section>
   </main>
   <footer>FLIP OGIRI · BETA</footer>
